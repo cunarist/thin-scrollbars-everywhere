@@ -24,5 +24,5 @@ Standing convention (2026-10-12), applied to every package:
   tag at build time; now the tag must match `package.json`.
 - **Before 1.0**, a change that breaks users (removed export, changed
   behavior) is a minor bump.
-- **Before a release**, `vp pack` and `npm pack`, then import the tarball from
+- **Before a release**, `vp pack` and `vp pm pack`, then import the tarball from
   a scratch project both as ESM (`import`) and CommonJS (`require`).

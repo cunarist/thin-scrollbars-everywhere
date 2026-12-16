@@ -41,7 +41,8 @@ import-structure plugin's `enforce-layer-order` reads it as the layer order.
 ## Fields
 
 - **Standard fields only.** `engines` has only `node` (never `engines.bun`).
-- **No `packageManager`.** npm is detected from `package-lock.json`.
+- **No `packageManager`.** The package manager is detected from
+  `pnpm-lock.yaml`.
 - **No `peerDependencies`, ever** (user preference, 2026-10-14). If something
   is needed at runtime, it goes in `dependencies`.
 - **`dependencies`** = what runs or is type-referenced at runtime by consumers.
@@ -50,5 +51,5 @@ import-structure plugin's `enforce-layer-order` reads it as the layer order.
   `@eslint/core` and `@typescript-eslint/types` (types for
   `scripts/project-lint*.ts`), `happy-dom` (the test DOM), `@types/node`.
 
-Refresh the lockfile with `npm install` (or `npm install
---package-lock-only` for a version bump) and commit it with the change.
+Refresh the lockfile with `vp install` (or `vp install --lockfile-only`
+for a version bump) and commit it with the change.

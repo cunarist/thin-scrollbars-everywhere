@@ -19,7 +19,7 @@ jobs:
       - run: vp check
       - run: vp pack
       # The tarball the publish workflow would upload, without uploading it.
-      - run: npm pack --dry-run
+      - run: vp pm pack -- --dry-run
 
   test:
     name: test (node@${{ matrix.node }})

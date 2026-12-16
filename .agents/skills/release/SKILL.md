@@ -11,7 +11,7 @@ memory.
 1. **Bump on a branch.** Set `X.Y.Z` as `version` in `package.json`, then:
 
    ```sh
-   npm install --package-lock-only
+   vp install --lockfile-only
    vp check && vp test && vp pack
    git commit -am "Version X.Y.Z"
    ```
@@ -22,7 +22,7 @@ memory.
 2. **Merge through a PR.** Open it with the usual footer, let the user merge
    (squash). Never merge it yourself.
 
-3. **Consumer check** on the merged `main`: `vp pack`, `npm pack`, install the
+3. **Consumer check** on the merged `main`: `vp pack`, `vp pm pack`, install the
    tarball into a scratch project outside the repo, and load it both with
    `import` and with `require`. Fix anything it finds through a new PR.
 
