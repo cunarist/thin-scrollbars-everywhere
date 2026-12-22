@@ -106,6 +106,9 @@ const rules: DummyRuleMap = {
   "typescript/consistent-indexed-object-style": "off",
   // Collides with the explicit annotations the house style writes out.
   "typescript/no-inferrable-types": "off",
+  // Collides with Lit and DOM code that passes plain methods as handlers, so
+  // arrow fields stay allowed but are not required.
+  "typescript/unbound-method": "off",
   // Collides with `import-structure/enforce-import-order` and Oxfmt.
   "sort-imports": "off",
   // `import-structure/no-duplicate-import-source` covers it.

@@ -37,7 +37,8 @@ rule; it only wires these pieces together.
   `consistent-return` off (not type-aware; `noImplicitReturns` covers it),
   `no-await-in-loop` off (sequential awaits are intentional), `default-case`
   off (TypeScript checks completeness; a forced `default:` hides missing
-  cases). On through the
+  cases), `typescript/unbound-method` off (Lit and DOM code passes plain
+  methods as handlers; arrow fields stay allowed). On through the
   categories with defaults: `typescript/promise-function-async` with
   `require-await` and `return-await` (`async f() { const x = await g();
   return x; }`), `init-declarations` (`let x: T | null = null;`),
