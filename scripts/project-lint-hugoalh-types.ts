@@ -5,7 +5,7 @@
  * The `project` plugin's ports of `@hugoalh/deno-lint-rules` 0.8.3
  * `recommended` rules about types and classes, which the old Deno config
  * loaded and Oxlint has no built-in for: `no-duplicate-interfaces`,
- * `no-duplicate-types`, `no-modifier-private`, and `no-useless-type`. Each
+ * `no-duplicate-types`, and `no-modifier-private`. Each
  * keeps its original name and behavior.
  *
  * @module
@@ -30,23 +30,6 @@ const UNORDERED_TYPES: ReadonlySet<string> = new Set<string>([
   "TSTypeLiteral",
   "TSUnionType",
   "TSIntersectionType",
-]);
-
-/** Type annotations too simple for an alias of their own (`no-useless-type`). */
-const SIMPLE_TYPES: ReadonlySet<string> = new Set<string>([
-  "TSAnyKeyword",
-  "TSBigIntKeyword",
-  "TSBooleanKeyword",
-  "TSIntrinsicKeyword",
-  "TSNeverKeyword",
-  "TSNullKeyword",
-  "TSNumberKeyword",
-  "TSObjectKeyword",
-  "TSStringKeyword",
-  "TSSymbolKeyword",
-  "TSUndefinedKeyword",
-  "TSUnknownKeyword",
-  "TSVoidKeyword",
 ]);
 
 /** A class member that can carry the `private` keyword. */
@@ -243,36 +226,4 @@ export const noModifierPrivateRule: ProjectRule = {
       TSParameterProperty: check,
     };
   },
-};
-
-/** Whether a type is too simple to need an alias: a keyword, literal, or bare name. */
-function isSimpleType(node: TSESTree.TypeNode): boolean {
-  if (SIMPLE_TYPES.has(node.type)) {
-    return true;
-  }
-  if (node.type === AST_NODE_TYPES.TSLiteralType) {
-    return node.literal.type === AST_NODE_TYPES.Literal;
-  }
-  return (
-    node.type === AST_NODE_TYPES.TSTypeReference &&
-    node.typeName.type === AST_NODE_TYPES.Identifier &&
-    node.typeArguments === undefined
-  );
-}
-
-/** `no-useless-type` - a type alias for a keyword, literal, or bare type name. */
-export const noUselessTypeRule: ProjectRule = {
-  meta: {
-    type: "suggestion",
-    docs: { description: "Disallow type aliases too simple to need a name" },
-    schema: [],
-    messages: { simple: "The type is too simple to need an alias." },
-  },
-  create: (context) => ({
-    TSTypeAliasDeclaration: (node: TSESTree.TSTypeAliasDeclaration): void => {
-      if (isSimpleType(node.typeAnnotation)) {
-        context.report({ node, messageId: "simple" });
-      }
-    },
-  }),
 };
