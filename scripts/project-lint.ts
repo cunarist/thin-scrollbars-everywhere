@@ -94,6 +94,8 @@ const rules: DummyRuleMap = {
   "id-length": ["error", { max: 40, exceptionPatterns: ["^[A-Z]$"] }],
   // hugoalh `max-params` (default 4).
   "max-params": ["error", { max: 4 }],
+  // Oxlint default of 20, set explicitly so no cap hides a branchy function.
+  "complexity": "error",
 
   // Off, collides with a project rule, a plugin config, or Oxfmt.
   // Collides with `project/no-modifier-private`: no access modifiers.

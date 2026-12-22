@@ -29,7 +29,7 @@ export interface ProjectSourceCode extends TextSourceCode {
 export interface ProjectRuleTypes {
   LangOptions: LanguageOptions;
   Code: ProjectSourceCode;
-  RuleOptions: [];
+  RuleOptions: unknown[];
   Visitor: RuleVisitor;
   Node: TSESTree.Node;
   MessageIds: string;
