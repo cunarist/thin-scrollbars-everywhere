@@ -149,7 +149,7 @@ export const noDuplicateInterfacesRule: ProjectRule = {
         "Found multiple interfaces named '{{name}}', possibly not intended.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(statements: TSESTree.Node[]): void {
       const nodes = declarationsOf(statements, isInterface);
       for (const node of duplicateGroups(nodes, interfaceShape).flat()) {
@@ -190,7 +190,7 @@ export const noDuplicateTypesRule: ProjectRule = {
         "Found multiple types with the same shape, possibly mergeable.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(statements: TSESTree.Node[]): void {
       const nodes = declarationsOf(statements, isTypeAlias);
       for (const node of duplicateGroups(nodes, (each) =>
@@ -224,7 +224,7 @@ export const noModifierPrivateRule: ProjectRule = {
       private: "Use a # private name instead of the private modifier.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(node: AccessibilityCarrier): void {
       const isConstructor =
         node.type === AST_NODE_TYPES.MethodDefinition &&
@@ -268,13 +268,11 @@ export const noUselessTypeRule: ProjectRule = {
     schema: [],
     messages: { simple: "The type is too simple to need an alias." },
   },
-  create(context) {
-    return {
-      TSTypeAliasDeclaration(node: TSESTree.TSTypeAliasDeclaration): void {
-        if (isSimpleType(node.typeAnnotation)) {
-          context.report({ node, messageId: "simple" });
-        }
-      },
-    };
-  },
+  create: (context) => ({
+    TSTypeAliasDeclaration: (node: TSESTree.TSTypeAliasDeclaration): void => {
+      if (isSimpleType(node.typeAnnotation)) {
+        context.report({ node, messageId: "simple" });
+      }
+    },
+  }),
 };

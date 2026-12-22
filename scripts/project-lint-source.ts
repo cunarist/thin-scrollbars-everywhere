@@ -38,20 +38,18 @@ export const noDisableCommentsRule: ProjectRule = {
       directive: "Lint disable comments are not allowed; fix the source.",
     },
   },
-  create(context) {
-    return {
-      Program(_node: TSESTree.Program): void {
-        for (const comment of context.sourceCode.getAllComments()) {
-          if (
-            DIRECTIVE_PATTERN.test(comment.value) &&
-            !comment.value.includes(RULE_NAME)
-          ) {
-            context.report({ loc: comment.loc, messageId: "directive" });
-          }
+  create: (context) => ({
+    Program: (_node: TSESTree.Program): void => {
+      for (const comment of context.sourceCode.getAllComments()) {
+        if (
+          DIRECTIVE_PATTERN.test(comment.value) &&
+          !comment.value.includes(RULE_NAME)
+        ) {
+          context.report({ loc: comment.loc, messageId: "directive" });
         }
-      },
-    };
-  },
+      }
+    },
+  }),
 };
 
 /**
@@ -69,32 +67,27 @@ export const preferAsciiRule: ProjectRule = {
         "Non-ASCII character '{{character}}' (U+{{codePoint}}) is not allowed.",
     },
   },
-  create(context) {
-    return {
-      Program(_node: TSESTree.Program): void {
-        const { sourceCode } = context;
-        let index: number = 0;
-        for (const character of sourceCode.text) {
-          const codePoint: number = character.codePointAt(0) ?? 0;
-          if (codePoint > MAX_ASCII_CODE_POINT) {
-            context.report({
-              loc: {
-                start: sourceCode.getLocFromIndex(index),
-                end: sourceCode.getLocFromIndex(index + character.length),
-              },
-              messageId: "nonAscii",
-              data: {
-                character,
-                codePoint: codePoint
-                  .toString(16)
-                  .toUpperCase()
-                  .padStart(4, "0"),
-              },
-            });
-          }
-          index += character.length;
+  create: (context) => ({
+    Program: (_node: TSESTree.Program): void => {
+      const { sourceCode } = context;
+      let index: number = 0;
+      for (const character of sourceCode.text) {
+        const codePoint: number = character.codePointAt(0) ?? 0;
+        if (codePoint > MAX_ASCII_CODE_POINT) {
+          context.report({
+            loc: {
+              start: sourceCode.getLocFromIndex(index),
+              end: sourceCode.getLocFromIndex(index + character.length),
+            },
+            messageId: "nonAscii",
+            data: {
+              character,
+              codePoint: codePoint.toString(16).toUpperCase().padStart(4, "0"),
+            },
+          });
         }
-      },
-    };
-  },
+        index += character.length;
+      }
+    },
+  }),
 };

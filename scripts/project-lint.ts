@@ -118,6 +118,8 @@ const rules: DummyRuleMap = {
   "import/exports-last": "off",
   // Collides with `import/no-default-export`: modules export by name.
   "import/prefer-default-export": "off",
+  // Collides with `functions-robust/object-function-style`, which asks for arrows.
+  "object-shorthand": "off",
   // Collides with `no-nested-ternary`, which keeps one level allowed.
   "no-ternary": "off",
   // Collides with ordinary modern TypeScript.

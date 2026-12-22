@@ -40,7 +40,8 @@
     "@eslint/core": "^0.17.0",
     "@types/node": "^22.20.5",
     "@typescript-eslint/types": "^8.71.2",
-    "eslint-plugin-explicit-types": "^0.7.2",
+    "eslint-plugin-explicit-types": "^0.8.0",
+    "eslint-plugin-functions-robust": "^0.2.0",
     "eslint-plugin-import-structure": "^0.13.0",
     "happy-dom": "^21.0.3",
     "vite-plus": "^1.2.0"
