@@ -8,6 +8,7 @@ import type {
   LanguageOptions,
   Position,
   RuleDefinition,
+  RuleDefinitionTypeOptions,
   RuleVisitor,
   TextSourceCode,
 } from "@eslint/core";
@@ -23,17 +24,22 @@ export interface ProjectSourceCode extends TextSourceCode {
 }
 
 /**
- * ESLint's default rule type parameters, except that a report points at a
- * TypeScript-ESTree node and comments are readable.
+ * ESLint's default rule type parameters except the options, which each rule
+ * sets itself, and except that a report points at a TypeScript-ESTree node
+ * and comments are readable.
  */
-export interface ProjectRuleTypes {
+export interface ProjectRuleBaseTypes extends RuleDefinitionTypeOptions {
   LangOptions: LanguageOptions;
   Code: ProjectSourceCode;
-  RuleOptions: unknown[];
   Visitor: RuleVisitor;
   Node: TSESTree.Node;
   MessageIds: string;
   ExtRuleDocs: unknown;
+}
+
+/** The types of a rule that takes no options, as every project rule here. */
+export interface ProjectRuleTypes extends ProjectRuleBaseTypes {
+  RuleOptions: never[];
 }
 
 /** A repo-local rule, in ESLint's standard `create` form. */
