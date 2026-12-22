@@ -42,7 +42,7 @@
     "@typescript-eslint/types": "^8.71.2",
     "eslint-plugin-explicit-types": "^0.9.0",
     "eslint-plugin-functions-robust": "^0.3.0",
-    "eslint-plugin-import-structure": "^0.13.0",
+    "eslint-plugin-import-structure": "^0.13.1",
     "happy-dom": "^21.0.3",
     "vite-plus": "^1.2.0"
   },
