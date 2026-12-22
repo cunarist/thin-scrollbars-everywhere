@@ -18,13 +18,13 @@ importers:
         specifier: ^8.71.2
         version: 8.76.0
       eslint-plugin-explicit-types:
-        specifier: 0.8.0
+        specifier: ^0.8.0
         version: 0.8.0
       eslint-plugin-functions-robust:
-        specifier: 0.2.0
+        specifier: ^0.2.0
         version: 0.2.0
       eslint-plugin-import-structure:
-        specifier: 0.13.0
+        specifier: ^0.13.0
         version: 0.13.0
       happy-dom:
         specifier: ^21.0.3
