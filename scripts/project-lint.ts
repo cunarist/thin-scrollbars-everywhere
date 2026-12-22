@@ -108,6 +108,8 @@ const rules: DummyRuleMap = {
   "typescript/no-inferrable-types": "off",
   // Collides with `import-structure/enforce-import-order` and Oxfmt.
   "sort-imports": "off",
+  // Collides with `import-structure/no-duplicate-import-source`, which merges type and value imports.
+  "no-duplicate-imports": "off",
   // Collides with the `index.ts` entry modules.
   "oxc/no-barrel-file": "off",
   // Collides with exporting each declaration where it is written.
