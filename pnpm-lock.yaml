@@ -21,8 +21,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0
       eslint-plugin-functions-robust:
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       eslint-plugin-import-structure:
         specifier: ^0.13.0
         version: 0.13.0
@@ -671,8 +671,8 @@ packages:
       eslint:
         optional: true
 
-  eslint-plugin-functions-robust@0.2.0:
-    resolution: {integrity: sha512-qXKR8NZ8+0ML0cGB4FJpCAxltgvcBUz2VghKvAjzGkf2i5sScEsnUkxYCpLlqTPZWywVbGK4W0GDJlk0ldOs8w==}
+  eslint-plugin-functions-robust@0.3.0:
+    resolution: {integrity: sha512-2nicnfX5MaolNnFa4IqjtuChG1MvsNYbehVSRDylDbSyj7w29GZjtX68enTuxqW6EcUtyIRFWjLl5V55aeYT/A==}
     engines: {node: '>=22.18'}
     peerDependencies:
       eslint: '>=9'
@@ -1389,7 +1389,7 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
 
-  eslint-plugin-functions-robust@0.2.0:
+  eslint-plugin-functions-robust@0.3.0:
     dependencies:
       '@eslint/core': 0.17.0
 
