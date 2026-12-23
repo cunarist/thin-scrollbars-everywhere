@@ -71,10 +71,13 @@ function serialize(value: unknown): string {
   return `{${parts.join(",")}}`;
 }
 
+/** A type guard that picks one kind of node. */
+type NodeMatcher<T extends TSESTree.Node> = (node: TSESTree.Node) => node is T;
+
 /** The top-level declarations in a block, exported or not, that `matches`. */
 function declarationsOf<T extends TSESTree.Node>(
   statements: TSESTree.Node[],
-  matches: (node: TSESTree.Node) => node is T,
+  matches: NodeMatcher<T>,
 ): T[] {
   const found: T[] = [];
   for (const statement of statements) {
@@ -103,8 +106,11 @@ function isTypeAlias(
   return node.type === AST_NODE_TYPES.TSTypeAliasDeclaration;
 }
 
+/** A function that names the group a node belongs to. */
+type GroupKey<T> = (node: T) => string;
+
 /** Groups nodes by a key and returns the groups with more than one node. */
-function duplicateGroups<T>(nodes: T[], keyOf: (node: T) => string): T[][] {
+function duplicateGroups<T>(nodes: T[], keyOf: GroupKey<T>): T[][] {
   const groups = Map.groupBy(nodes, keyOf);
   return [...groups.values()].filter((group) => group.length > 1);
 }

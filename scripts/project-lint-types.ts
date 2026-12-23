@@ -14,13 +14,19 @@ import type {
 } from "@eslint/core";
 import type { TSESTree } from "@typescript-eslint/types";
 
+/** Reads every comment in the file. */
+export type GetAllComments = () => TSESTree.Comment[];
+
+/** Turns a character index into a line and column. */
+export type GetLocFromIndex = (index: number) => Position;
+
 /**
  * The source code both hosts hand a rule: its text, plus the comment list and
  * the index to position lookup ESLint and Oxlint each implement on it.
  */
 export interface ProjectSourceCode extends TextSourceCode {
-  getAllComments: () => TSESTree.Comment[];
-  getLocFromIndex: (index: number) => Position;
+  getAllComments: GetAllComments;
+  getLocFromIndex: GetLocFromIndex;
 }
 
 /**
