@@ -1,4 +1,5 @@
 import explicitTypes from "eslint-plugin-explicit-types";
+import functionsRobust from "eslint-plugin-functions-robust";
 import importStructure from "eslint-plugin-import-structure";
 import { defineConfig } from "vite-plus";
 
@@ -16,6 +17,7 @@ export default defineConfig({
     plugins: ["typescript", "unicorn", "oxc", "import"],
     jsPlugins: [
       "eslint-plugin-explicit-types",
+      "eslint-plugin-functions-robust",
       "eslint-plugin-import-structure",
       "./scripts/project-lint.ts",
     ],
@@ -29,6 +31,7 @@ export default defineConfig({
     },
     rules: {
       ...explicitTypes.configs.all.rules,
+      ...functionsRobust.configs.all.rules,
       ...importStructure.configs.all.rules,
       ...projectLint.configs.project.rules,
     },

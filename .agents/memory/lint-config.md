@@ -37,7 +37,8 @@ rule; it only wires these pieces together.
   `consistent-return` off (not type-aware; `noImplicitReturns` covers it),
   `no-await-in-loop` off (sequential awaits are intentional), `default-case`
   off (TypeScript checks completeness; a forced `default:` hides missing
-  cases). On through the
+  cases), `typescript/unbound-method` off (Lit and DOM code passes plain
+  methods as handlers; arrow fields stay allowed). On through the
   categories with defaults: `typescript/promise-function-async` with
   `require-await` and `return-await` (`async f() { const x = await g();
   return x; }`), `init-declarations` (`let x: T | null = null;`),
@@ -49,7 +50,7 @@ rule; it only wires these pieces together.
 - **Project rules:** `project/no-disable-comments`, `project/prefer-ascii`,
   `project/no-asset-imports`, and the hugoalh ports `no-duplicate-typeofs`,
   `no-empty-yield`, `no-nan`, `no-unsafe-number`, `no-useless-continue`,
-  `no-duplicate-interfaces`, `no-duplicate-types`, `no-useless-type`, and
+  `no-duplicate-interfaces`, `no-duplicate-types`, and
   `no-modifier-private`. hugoalh's `no-duplicate-awaits`/`-voids` are covered
   by `unicorn/no-unnecessary-await` and
   `typescript/no-meaningless-void-operator`, and `no-enum` by the published

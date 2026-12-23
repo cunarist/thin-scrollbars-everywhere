@@ -16,12 +16,7 @@ const PATH_SPECIFIER_PATTERN: RegExp = /^[./#]/u;
  * Module extensions that may be imported, matched as whole extensions: `.ts`,
  * and `.js`, `.mts`, `.mjs` for package subpaths.
  */
-const MODULE_EXTENSIONS: ReadonlySet<string> = new Set([
-  ".ts",
-  ".js",
-  ".mts",
-  ".mjs",
-]);
+const MODULE_EXTENSIONS = new Set<string>([".ts", ".js", ".mts", ".mjs"]);
 
 /**
  * Whether `source` names an asset rather than a `.ts`, `.js`, `.mts`, or
@@ -74,7 +69,7 @@ export const noAssetImportsRule: ProjectRule = {
       attributes: "Import attributes are not allowed.",
     },
   },
-  create(context) {
+  create: (context) => {
     function checkSource(source: TSESTree.StringLiteral): void {
       if (isAssetSource(source.value)) {
         context.report({ node: source, messageId: "extension" });
@@ -98,7 +93,7 @@ export const noAssetImportsRule: ProjectRule = {
       ImportDeclaration: checkDeclaration,
       ExportNamedDeclaration: checkDeclaration,
       ExportAllDeclaration: checkDeclaration,
-      ImportExpression(node: TSESTree.ImportExpression): void {
+      ImportExpression: (node: TSESTree.ImportExpression): void => {
         if (
           node.source.type === AST_NODE_TYPES.Literal &&
           typeof node.source.value === "string"

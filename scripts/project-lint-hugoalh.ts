@@ -17,7 +17,7 @@ import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/types";
 import type { ProjectRule } from "./project-lint-types.ts";
 
 /** The globals `no-nan` sees through, as in `globalThis.Number.NaN`. */
-const GLOBAL_NAMES: ReadonlySet<string> = new Set<string>([
+const GLOBAL_NAMES: Set<string> = new Set<string>([
   "globalThis",
   "self",
   "window",
@@ -45,29 +45,27 @@ export const noDuplicateTypeofsRule: ProjectRule = {
         'Multiple `typeof`s always return `"string"`, possibly not intended.',
     },
   },
-  create(context) {
-    return {
-      UnaryExpression(node: TSESTree.UnaryExpression): void {
-        const inner = node.argument;
-        if (
-          node.operator !== "typeof" ||
-          inner.type !== AST_NODE_TYPES.UnaryExpression ||
-          inner.operator !== "typeof"
-        ) {
-          return;
-        }
-        context.report({
-          loc: {
-            start: context.sourceCode.getLocFromIndex(node.range[0]),
-            end: context.sourceCode.getLocFromIndex(
-              node.range[0] + "typeof".length,
-            ),
-          },
-          messageId: "doubled",
-        });
-      },
-    };
-  },
+  create: (context) => ({
+    UnaryExpression: (node: TSESTree.UnaryExpression): void => {
+      const inner = node.argument;
+      if (
+        node.operator !== "typeof" ||
+        inner.type !== AST_NODE_TYPES.UnaryExpression ||
+        inner.operator !== "typeof"
+      ) {
+        return;
+      }
+      context.report({
+        loc: {
+          start: context.sourceCode.getLocFromIndex(node.range[0]),
+          end: context.sourceCode.getLocFromIndex(
+            node.range[0] + "typeof".length,
+          ),
+        },
+        messageId: "doubled",
+      });
+    },
+  }),
 };
 
 /** `no-empty-yield` - a `yield` with no expression, likely missing one. */
@@ -80,15 +78,13 @@ export const noEmptyYieldRule: ProjectRule = {
       empty: "Empty `yield` is not allowed, possibly missing the expression.",
     },
   },
-  create(context) {
-    return {
-      YieldExpression(node: TSESTree.YieldExpression): void {
-        if (node.argument === null) {
-          context.report({ node, messageId: "empty" });
-        }
-      },
-    };
-  },
+  create: (context) => ({
+    YieldExpression: (node: TSESTree.YieldExpression): void => {
+      if (node.argument === null) {
+        context.report({ node, messageId: "empty" });
+      }
+    },
+  }),
 };
 
 /** The name a member expression's property spells, computed or not. */
@@ -147,23 +143,21 @@ export const noNanRule: ProjectRule = {
       nan: "Using `NaN` as a value is usually an error and not intended.",
     },
   },
-  create(context) {
-    return {
-      Identifier(node: TSESTree.Identifier): void {
-        if (
-          node.name === "NaN" &&
-          node.parent.type !== AST_NODE_TYPES.MemberExpression
-        ) {
-          context.report({ node, messageId: "nan" });
-        }
-      },
-      MemberExpression(node: TSESTree.MemberExpression): void {
-        if (isNanMember(node)) {
-          context.report({ node, messageId: "nan" });
-        }
-      },
-    };
-  },
+  create: (context) => ({
+    Identifier: (node: TSESTree.Identifier): void => {
+      if (
+        node.name === "NaN" &&
+        node.parent.type !== AST_NODE_TYPES.MemberExpression
+      ) {
+        context.report({ node, messageId: "nan" });
+      }
+    },
+    MemberExpression: (node: TSESTree.MemberExpression): void => {
+      if (isNanMember(node)) {
+        context.report({ node, messageId: "nan" });
+      }
+    },
+  }),
 };
 
 /** `no-unsafe-number` - a number literal outside the safe integer range. */
@@ -179,19 +173,17 @@ export const noUnsafeNumberRule: ProjectRule = {
         "Number literals with values equal to 2^53 or greater are too large to be represented accurately.",
     },
   },
-  create(context) {
-    return {
-      Literal(node: TSESTree.Literal): void {
-        if (
-          typeof node.value === "number" &&
-          (node.value < Number.MIN_SAFE_INTEGER ||
-            node.value > Number.MAX_SAFE_INTEGER)
-        ) {
-          context.report({ node, messageId: "unsafe" });
-        }
-      },
-    };
-  },
+  create: (context) => ({
+    Literal: (node: TSESTree.Literal): void => {
+      if (
+        typeof node.value === "number" &&
+        (node.value < Number.MIN_SAFE_INTEGER ||
+          node.value > Number.MAX_SAFE_INTEGER)
+      ) {
+        context.report({ node, messageId: "unsafe" });
+      }
+    },
+  }),
 };
 
 /**
@@ -240,7 +232,7 @@ export const noUselessContinueRule: ProjectRule = {
         "The statement `continue` at the end of the loop and without a label is useless.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(node: LoopStatement): void {
       const found = trailingContinue(node);
       if (found !== null) {

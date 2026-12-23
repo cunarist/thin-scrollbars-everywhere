@@ -30,11 +30,6 @@ function getScrollbarStyle(): CSSStyleSheet {
  */
 const observedRoots = new WeakSet<Document | ShadowRoot>();
 
-/** The native `Element.prototype.attachShadow`, called with an element. */
-interface NativeAttachShadow {
-  attachShadow: (this: Element, init: ShadowRootInit) => ShadowRoot;
-}
-
 /**
  * Whether applyThinScrollbarsEverywhere has run, making repeat calls
  * no-ops so Element.prototype.attachShadow is only patched once.
@@ -101,10 +96,7 @@ export function applyThinScrollbarsEverywhere(): void {
     return;
   }
   installed = true;
-  // Read through a function-typed property, so the native method is kept
-  // with the `this` it needs spelled out for the `call` below.
-  const nativePrototype: NativeAttachShadow = Element.prototype;
-  const nativeAttachShadow = nativePrototype.attachShadow;
+  const nativeAttachShadow = Element.prototype.attachShadow;
   Element.prototype.attachShadow = function attachShadow(
     init: ShadowRootInit,
   ): ShadowRoot {

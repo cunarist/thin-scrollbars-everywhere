@@ -5,8 +5,9 @@
  * The `project` plugin's ports of `@hugoalh/deno-lint-rules` 0.8.3
  * `recommended` rules about types and classes, which the old Deno config
  * loaded and Oxlint has no built-in for: `no-duplicate-interfaces`,
- * `no-duplicate-types`, `no-modifier-private`, and `no-useless-type`. Each
- * keeps its original name and behavior.
+ * `no-duplicate-types`, and `no-modifier-private`. Each keeps its original
+ * name and behavior. `restricted-types`, this repo's own rule, sits beside
+ * them and bans `readonly` and the `Readonly*` collection types.
  *
  * @module
  */
@@ -16,7 +17,7 @@ import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/types";
 import type { ProjectRule } from "./project-lint-types.ts";
 
 /** Node keys that say where a node is, not what it is, in ESLint and Oxlint. */
-const POSITION_KEYS: ReadonlySet<string> = new Set<string>([
+const POSITION_KEYS: Set<string> = new Set<string>([
   "parent",
   "range",
   "loc",
@@ -25,28 +26,11 @@ const POSITION_KEYS: ReadonlySet<string> = new Set<string>([
 ]);
 
 /** Node types whose member lists mean the same in any order. */
-const UNORDERED_TYPES: ReadonlySet<string> = new Set<string>([
+const UNORDERED_TYPES: Set<string> = new Set<string>([
   "TSInterfaceBody",
   "TSTypeLiteral",
   "TSUnionType",
   "TSIntersectionType",
-]);
-
-/** Type annotations too simple for an alias of their own (`no-useless-type`). */
-const SIMPLE_TYPES: ReadonlySet<string> = new Set<string>([
-  "TSAnyKeyword",
-  "TSBigIntKeyword",
-  "TSBooleanKeyword",
-  "TSIntrinsicKeyword",
-  "TSNeverKeyword",
-  "TSNullKeyword",
-  "TSNumberKeyword",
-  "TSObjectKeyword",
-  "TSStringKeyword",
-  "TSSymbolKeyword",
-  "TSUndefinedKeyword",
-  "TSUnknownKeyword",
-  "TSVoidKeyword",
 ]);
 
 /** A class member that can carry the `private` keyword. */
@@ -87,10 +71,13 @@ function serialize(value: unknown): string {
   return `{${parts.join(",")}}`;
 }
 
+/** A type guard that picks one kind of node. */
+type NodeMatcher<T extends TSESTree.Node> = (node: TSESTree.Node) => node is T;
+
 /** The top-level declarations in a block, exported or not, that `matches`. */
 function declarationsOf<T extends TSESTree.Node>(
   statements: TSESTree.Node[],
-  matches: (node: TSESTree.Node) => node is T,
+  matches: NodeMatcher<T>,
 ): T[] {
   const found: T[] = [];
   for (const statement of statements) {
@@ -119,8 +106,11 @@ function isTypeAlias(
   return node.type === AST_NODE_TYPES.TSTypeAliasDeclaration;
 }
 
+/** A function that names the group a node belongs to. */
+type GroupKey<T> = (node: T) => string;
+
 /** Groups nodes by a key and returns the groups with more than one node. */
-function duplicateGroups<T>(nodes: T[], keyOf: (node: T) => string): T[][] {
+function duplicateGroups<T>(nodes: T[], keyOf: GroupKey<T>): T[][] {
   const groups = Map.groupBy(nodes, keyOf);
   return [...groups.values()].filter((group) => group.length > 1);
 }
@@ -149,7 +139,7 @@ export const noDuplicateInterfacesRule: ProjectRule = {
         "Found multiple interfaces named '{{name}}', possibly not intended.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(statements: TSESTree.Node[]): void {
       const nodes = declarationsOf(statements, isInterface);
       for (const node of duplicateGroups(nodes, interfaceShape).flat()) {
@@ -190,7 +180,7 @@ export const noDuplicateTypesRule: ProjectRule = {
         "Found multiple types with the same shape, possibly mergeable.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(statements: TSESTree.Node[]): void {
       const nodes = declarationsOf(statements, isTypeAlias);
       for (const node of duplicateGroups(nodes, (each) =>
@@ -224,7 +214,7 @@ export const noModifierPrivateRule: ProjectRule = {
       private: "Use a # private name instead of the private modifier.",
     },
   },
-  create(context) {
+  create: (context) => {
     function check(node: AccessibilityCarrier): void {
       const isConstructor =
         node.type === AST_NODE_TYPES.MethodDefinition &&
@@ -245,34 +235,56 @@ export const noModifierPrivateRule: ProjectRule = {
   },
 };
 
-/** Whether a type is too simple to need an alias: a keyword, literal, or bare name. */
-function isSimpleType(node: TSESTree.TypeNode): boolean {
-  if (SIMPLE_TYPES.has(node.type)) {
-    return true;
-  }
-  if (node.type === AST_NODE_TYPES.TSLiteralType) {
-    return node.literal.type === AST_NODE_TYPES.Literal;
-  }
-  return (
-    node.type === AST_NODE_TYPES.TSTypeReference &&
-    node.typeName.type === AST_NODE_TYPES.Identifier &&
-    node.typeArguments === undefined
-  );
-}
+/** A node that may carry a `readonly` modifier. */
+type ReadonlyNode =
+  | TSESTree.PropertyDefinition
+  | TSESTree.TSIndexSignature
+  | TSESTree.TSParameterProperty
+  | TSESTree.TSPropertySignature;
 
-/** `no-useless-type` - a type alias for a keyword, literal, or bare type name. */
-export const noUselessTypeRule: ProjectRule = {
+/** Type names that only add `readonly` to `Array`, `Map`, and `Set`. */
+const READONLY_TYPE_NAMES: Set<string> = new Set<string>([
+  "ReadonlyArray",
+  "ReadonlyMap",
+  "ReadonlySet",
+]);
+
+/**
+ * `restricted-types` - bans the `readonly` modifier and type operator, and the
+ * `ReadonlyArray`, `ReadonlyMap`, and `ReadonlySet` types.
+ */
+export const restrictedTypesRule: ProjectRule = {
   meta: {
     type: "suggestion",
-    docs: { description: "Disallow type aliases too simple to need a name" },
+    docs: { description: "Disallow the readonly keyword" },
     schema: [],
-    messages: { simple: "The type is too simple to need an alias." },
+    messages: {
+      readonly: "Do not use the readonly keyword.",
+      readonlyType: "Use `T[]`, `Map`, or `Set` instead of the readonly types.",
+    },
   },
-  create(context) {
+  create: (context) => {
+    const checkModifier = (node: ReadonlyNode): void => {
+      if (node.readonly) {
+        context.report({ node, messageId: "readonly" });
+      }
+    };
     return {
-      TSTypeAliasDeclaration(node: TSESTree.TSTypeAliasDeclaration): void {
-        if (isSimpleType(node.typeAnnotation)) {
-          context.report({ node, messageId: "simple" });
+      PropertyDefinition: checkModifier,
+      TSIndexSignature: checkModifier,
+      TSParameterProperty: checkModifier,
+      TSPropertySignature: checkModifier,
+      TSTypeOperator: (node: TSESTree.TSTypeOperator): void => {
+        if (node.operator === "readonly") {
+          context.report({ node, messageId: "readonly" });
+        }
+      },
+      TSTypeReference: (node: TSESTree.TSTypeReference): void => {
+        if (
+          node.typeName.type === AST_NODE_TYPES.Identifier &&
+          READONLY_TYPE_NAMES.has(node.typeName.name)
+        ) {
+          context.report({ node, messageId: "readonlyType" });
         }
       },
     };

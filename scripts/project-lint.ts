@@ -18,7 +18,7 @@ import {
   noDuplicateInterfacesRule,
   noDuplicateTypesRule,
   noModifierPrivateRule,
-  noUselessTypeRule,
+  restrictedTypesRule,
 } from "./project-lint-hugoalh-types.ts";
 import {
   noDuplicateTypeofsRule,
@@ -57,7 +57,7 @@ const rules: DummyRuleMap = {
   "project/no-nan": "error",
   "project/no-unsafe-number": "error",
   "project/no-useless-continue": "error",
-  "project/no-useless-type": "error",
+  "project/restricted-types": "error",
 
   // Option tweaks. First, Deno's `camelcase`: no `_` inside the name once
   // leading and trailing ones are trimmed, unless it has no lowercase ASCII
@@ -96,20 +96,26 @@ const rules: DummyRuleMap = {
   "id-length": ["error", { max: 40, exceptionPatterns: ["^[A-Z]$"] }],
   // hugoalh `max-params` (default 4).
   "max-params": ["error", { max: 4 }],
+  // Oxlint default of 20, set explicitly so no cap hides a branchy function.
+  "complexity": "error",
 
   // Off, collides with a project rule, a plugin config, or Oxfmt.
   // Collides with `project/no-modifier-private`: no access modifiers.
   "typescript/explicit-member-accessibility": "off",
-  // Collides with mutable private state the code writes on purpose.
+  // `restricted-types` bans `readonly`, which these would ask for.
   "typescript/prefer-readonly": "off",
-  // Collides with explicit-types' written-out types and DOM parameters.
   "typescript/prefer-readonly-parameter-types": "off",
   // Collides with `explicit-types/no-index-signatures`/`no-utility-types`.
   "typescript/consistent-indexed-object-style": "off",
   // Collides with the explicit annotations the house style writes out.
   "typescript/no-inferrable-types": "off",
+  // Collides with Lit and DOM code that passes plain methods as handlers, so
+  // arrow fields stay allowed but are not required.
+  "typescript/unbound-method": "off",
   // Collides with `import-structure/enforce-import-order` and Oxfmt.
   "sort-imports": "off",
+  // `import-structure/no-duplicate-import-source` covers it.
+  "no-duplicate-imports": "off",
   // Collides with the `index.ts` entry modules.
   "oxc/no-barrel-file": "off",
   // Collides with exporting each declaration where it is written.
@@ -118,6 +124,8 @@ const rules: DummyRuleMap = {
   "import/exports-last": "off",
   // Collides with `import/no-default-export`: modules export by name.
   "import/prefer-default-export": "off",
+  // Collides with `functions-robust/object-function-style`, which asks for arrows.
+  "object-shorthand": "off",
   // Collides with `no-nested-ternary`, which keeps one level allowed.
   "no-ternary": "off",
   // Collides with ordinary modern TypeScript.
@@ -204,7 +212,7 @@ const plugin = {
     "no-nan": noNanRule,
     "no-unsafe-number": noUnsafeNumberRule,
     "no-useless-continue": noUselessContinueRule,
-    "no-useless-type": noUselessTypeRule,
+    "restricted-types": restrictedTypesRule,
   },
   configs: { project: { rules } },
 };
