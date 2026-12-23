@@ -17,7 +17,7 @@ import { AST_NODE_TYPES, type TSESTree } from "@typescript-eslint/types";
 import type { ProjectRule } from "./project-lint-types.ts";
 
 /** The globals `no-nan` sees through, as in `globalThis.Number.NaN`. */
-const GLOBAL_NAMES: ReadonlySet<string> = new Set<string>([
+const GLOBAL_NAMES: Set<string> = new Set<string>([
   "globalThis",
   "self",
   "window",
