@@ -6,8 +6,7 @@
  * `recommended` rules about types and classes, which the old Deno config
  * loaded and Oxlint has no built-in for: `no-duplicate-interfaces`,
  * `no-duplicate-types`, and `no-modifier-private`. Each keeps its original
- * name and behavior. `restricted-types`, this repo's own rule, sits beside
- * them and bans `readonly` and the `Readonly*` collection types.
+ * name and behavior.
  *
  * @module
  */
@@ -231,62 +230,6 @@ export const noModifierPrivateRule: ProjectRule = {
       TSAbstractMethodDefinition: check,
       TSAbstractPropertyDefinition: check,
       TSParameterProperty: check,
-    };
-  },
-};
-
-/** A node that may carry a `readonly` modifier. */
-type ReadonlyNode =
-  | TSESTree.PropertyDefinition
-  | TSESTree.TSIndexSignature
-  | TSESTree.TSParameterProperty
-  | TSESTree.TSPropertySignature;
-
-/** Type names that only add `readonly` to `Array`, `Map`, and `Set`. */
-const READONLY_TYPE_NAMES: Set<string> = new Set<string>([
-  "ReadonlyArray",
-  "ReadonlyMap",
-  "ReadonlySet",
-]);
-
-/**
- * `restricted-types` - bans the `readonly` modifier and type operator, and the
- * `ReadonlyArray`, `ReadonlyMap`, and `ReadonlySet` types.
- */
-export const restrictedTypesRule: ProjectRule = {
-  meta: {
-    type: "suggestion",
-    docs: { description: "Disallow the readonly keyword" },
-    schema: [],
-    messages: {
-      readonly: "Do not use the readonly keyword.",
-      readonlyType: "Use `T[]`, `Map`, or `Set` instead of the readonly types.",
-    },
-  },
-  create: (context) => {
-    const checkModifier = (node: ReadonlyNode): void => {
-      if (node.readonly) {
-        context.report({ node, messageId: "readonly" });
-      }
-    };
-    return {
-      PropertyDefinition: checkModifier,
-      TSIndexSignature: checkModifier,
-      TSParameterProperty: checkModifier,
-      TSPropertySignature: checkModifier,
-      TSTypeOperator: (node: TSESTree.TSTypeOperator): void => {
-        if (node.operator === "readonly") {
-          context.report({ node, messageId: "readonly" });
-        }
-      },
-      TSTypeReference: (node: TSESTree.TSTypeReference): void => {
-        if (
-          node.typeName.type === AST_NODE_TYPES.Identifier &&
-          READONLY_TYPE_NAMES.has(node.typeName.name)
-        ) {
-          context.report({ node, messageId: "readonlyType" });
-        }
-      },
     };
   },
 };

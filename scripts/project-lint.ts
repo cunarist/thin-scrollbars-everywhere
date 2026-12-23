@@ -3,8 +3,9 @@
  * list in `configs.project`, and its own rules, each in a flat
  * `scripts/project-lint-*.ts` file: `prefer-ascii` and `no-disable-comments`
  * (`project-lint-source.ts`), `no-asset-imports` (`project-lint-modules.ts`),
- * and ports of the hugoalh `recommended` rules Oxlint lacks
- * (`project-lint-hugoalh.ts`, `project-lint-hugoalh-types.ts`).
+ * `restricted-types` (`project-lint-restricted.ts`), and ports of the hugoalh
+ * `recommended` rules Oxlint lacks (`project-lint-hugoalh.ts`,
+ * `project-lint-hugoalh-types.ts`).
  *
  * Loaded by `vite.config.ts` as an Oxlint `jsPlugins` entry, never packed:
  * `vp pack` builds `src/scrollbars/index.ts` alone and the tarball holds only `dist/`.
@@ -18,7 +19,6 @@ import {
   noDuplicateInterfacesRule,
   noDuplicateTypesRule,
   noModifierPrivateRule,
-  restrictedTypesRule,
 } from "./project-lint-hugoalh-types.ts";
 import {
   noDuplicateTypeofsRule,
@@ -28,6 +28,7 @@ import {
   noUselessContinueRule,
 } from "./project-lint-hugoalh.ts";
 import { noAssetImportsRule } from "./project-lint-modules.ts";
+import { restrictedTypesRule } from "./project-lint-restricted.ts";
 import {
   noDisableCommentsRule,
   preferAsciiRule,
