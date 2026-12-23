@@ -6,7 +6,8 @@
  * `recommended` rules about types and classes, which the old Deno config
  * loaded and Oxlint has no built-in for: `no-duplicate-interfaces`,
  * `no-duplicate-types`, and `no-modifier-private`. Each keeps its original
- * name and behavior. `restricted-types`, which bans `readonly`, sits beside them.
+ * name and behavior. `restricted-types`, this repo's own rule, sits beside
+ * them and bans `readonly` and the `Readonly*` collection types.
  *
  * @module
  */
