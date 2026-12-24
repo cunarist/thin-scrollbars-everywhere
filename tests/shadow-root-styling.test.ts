@@ -46,3 +46,30 @@ it("keeps the patched method's name", () => {
   applyThinScrollbarsEverywhere();
   expect(Element.prototype.attachShadow.name).toBe("attachShadow");
 });
+
+it("reaches the patch for a direct call and returns the real root", () => {
+  applyThinScrollbarsEverywhere();
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "open" });
+  expect(host.shadowRoot).toBe(root);
+  expect(root.host).toBe(host);
+  expect(hasThinSheet(root)).toBe(true);
+});
+
+it("reaches the patch through call with the right receiver", () => {
+  applyThinScrollbarsEverywhere();
+  const host = document.createElement("div");
+  const root = Element.prototype.attachShadow.call(host, { mode: "open" });
+  expect(host.shadowRoot).toBe(root);
+  expect(root.host).toBe(host);
+  expect(hasThinSheet(root)).toBe(true);
+});
+
+it("returns the real closed root and keeps it closed", () => {
+  applyThinScrollbarsEverywhere();
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "closed" });
+  expect(host.shadowRoot).toBeNull();
+  expect(root.host).toBe(host);
+  expect(hasThinSheet(root)).toBe(true);
+});

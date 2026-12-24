@@ -75,6 +75,11 @@ function patchRoot(root: Document | ShadowRoot): void {
   patchShadowRoots(root);
 }
 
+/** The arguments `Element.attachShadow` receives, as a proxy trap sees them. */
+interface AttachShadowArguments extends Array<ShadowRootInit> {
+  0: ShadowRootInit;
+}
+
 /**
  * Applies thin, translucent scrollbars to the document and to every
  * shadow root in the same realm, and keeps watching so roots attached
@@ -97,12 +102,18 @@ export function applyThinScrollbarsEverywhere(): void {
   }
   installed = true;
   const nativeAttachShadow = Element.prototype.attachShadow;
-  Element.prototype.attachShadow = function attachShadow(
-    init: ShadowRootInit,
-  ): ShadowRoot {
-    const root = nativeAttachShadow.call(this, init);
-    patchRoot(root);
-    return root;
-  };
+  // A proxy hands the receiver over as a parameter, so no `function` with its
+  // own `this` is needed.
+  Element.prototype.attachShadow = new Proxy(nativeAttachShadow, {
+    apply: (
+      target,
+      receiver: Element,
+      args: AttachShadowArguments,
+    ): ShadowRoot => {
+      const root = target.call(receiver, args[0]);
+      patchRoot(root);
+      return root;
+    },
+  });
   patchRoot(document);
 }
