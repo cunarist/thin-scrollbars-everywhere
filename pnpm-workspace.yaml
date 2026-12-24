@@ -1,0 +1,5 @@
+# Our own lint plugins skip the release age wait. Every third-party package keeps it.
+minimumReleaseAgeExclude:
+  - eslint-plugin-explicit-types
+  - eslint-plugin-functions-robust
+  - eslint-plugin-import-structure
