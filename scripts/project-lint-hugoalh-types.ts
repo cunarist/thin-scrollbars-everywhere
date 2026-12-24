@@ -139,7 +139,7 @@ export const noDuplicateInterfacesRule: ProjectRule = {
     },
   },
   create: (context) => {
-    function check(statements: TSESTree.Node[]): void {
+    const check = (statements: TSESTree.Node[]): void => {
       const nodes = declarationsOf(statements, isInterface);
       for (const node of duplicateGroups(nodes, interfaceShape).flat()) {
         context.report({ node, messageId: "sameShape" });
@@ -154,7 +154,7 @@ export const noDuplicateInterfacesRule: ProjectRule = {
           data: { name: node.id.name },
         });
       }
-    }
+    };
     return {
       BlockStatement: (node: TSESTree.BlockStatement): void => {
         check(node.body);
@@ -180,14 +180,14 @@ export const noDuplicateTypesRule: ProjectRule = {
     },
   },
   create: (context) => {
-    function check(statements: TSESTree.Node[]): void {
+    const check = (statements: TSESTree.Node[]): void => {
       const nodes = declarationsOf(statements, isTypeAlias);
       for (const node of duplicateGroups(nodes, (each) =>
         serialize(each.typeAnnotation),
       ).flat()) {
         context.report({ node, messageId: "sameShape" });
       }
-    }
+    };
     return {
       BlockStatement: (node: TSESTree.BlockStatement): void => {
         check(node.body);
@@ -214,14 +214,14 @@ export const noModifierPrivateRule: ProjectRule = {
     },
   },
   create: (context) => {
-    function check(node: AccessibilityCarrier): void {
+    const check = (node: AccessibilityCarrier): void => {
       const isConstructor =
         node.type === AST_NODE_TYPES.MethodDefinition &&
         node.kind === "constructor";
       if (node.accessibility === "private" && !isConstructor) {
         context.report({ node, messageId: "private" });
       }
-    }
+    };
     return {
       AccessorProperty: check,
       MethodDefinition: check,
