@@ -18,8 +18,8 @@ importers:
         specifier: ^8.71.2
         version: 8.76.0
       eslint-plugin-explicit-types:
-        specifier: ^0.11.0
-        version: 0.11.0
+        specifier: ^0.12.0
+        version: 0.12.0
       eslint-plugin-functions-robust:
         specifier: 0.4.0
         version: 0.4.0
@@ -787,8 +787,8 @@ packages:
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
-  eslint-plugin-explicit-types@0.11.0:
-    resolution: {integrity: sha512-VSAz0k1U9uMOgoQUHyZUQ47PPkzmX7bnVDjmRAQdd2GdQnzrLjzHRxjyMB0Xtcxn667HE0skFdjrHvgsTa9wDg==}
+  eslint-plugin-explicit-types@0.12.0:
+    resolution: {integrity: sha512-X67l/2fMptbR40Tpdwkiu3OAppfGLbv53kUeI0ZPQYk6xGWBFCyThH+fDiRxniATBJ2RJiqsdaNbNQosxBxg6g==}
     engines: {node: '>=22.18'}
     peerDependencies:
       eslint: '>=9'
@@ -1573,7 +1573,7 @@ snapshots:
 
   es-module-lexer@2.3.2: {}
 
-  eslint-plugin-explicit-types@0.11.0:
+  eslint-plugin-explicit-types@0.12.0:
     dependencies:
       '@eslint/core': 0.17.0
 
